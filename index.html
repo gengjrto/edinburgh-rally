@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Wizard Rally">
+<meta name="theme-color" content="#14213d">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Edinburgh Wizard Walk Rally</title>
+<style>
+  :root {
+    --ink: #14213d;
+    --ink-2: #1f3263;
+    --gold: #e0b04a;
+    --gold-2: #f3d58b;
+    --paper: #fbf6ea;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --muted: #5f6470;
+    --ok: #2e7d4f;
+    --bad: #b3261e;
+    --line: #e6dcc3;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--paper);
+    color: var(--text);
+    font-size: 17px;
+    line-height: 1.45;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  header {
+    background: linear-gradient(160deg, var(--ink) 0%, var(--ink-2) 100%);
+    color: #fff;
+    padding: calc(env(safe-area-inset-top) + 14px) 18px 16px;
+    position: sticky; top: 0; z-index: 10;
+    box-shadow: 0 2px 10px rgba(0,0,0,.2);
+  }
+  .hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .brand { font-family: Georgia, "Times New Roman", serif; font-size: 19px; font-weight: 700; letter-spacing: .2px; }
+  .brand small { display: block; font-family: -apple-system, sans-serif; font-weight: 400; font-size: 12px; color: var(--gold-2); letter-spacing: .5px; text-transform: uppercase; }
+  .score { text-align: right; }
+  .score b { font-size: 24px; color: var(--gold); display: block; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .score span { font-size: 12px; color: #cfd6e6; }
+  .bar { height: 6px; background: rgba(255,255,255,.18); border-radius: 3px; margin-top: 12px; overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--gold); width: 0; transition: width .4s; }
+  main { padding: 16px; max-width: 680px; margin: 0 auto; }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--ink); }
+  h1 { font-size: 26px; margin: 6px 0 8px; }
+  h2 { font-size: 21px; margin: 22px 0 10px; }
+  h3 { font-size: 18px; margin: 0 0 6px; }
+  p { margin: 0 0 10px; }
+  .muted { color: var(--muted); font-size: 15px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 0 0 12px; box-shadow: 0 1px 2px rgba(20,33,61,.05); }
+  .hero { background: var(--ink); color: #fff; border: 0; }
+  .hero h1 { color: #fff; }
+  .hero p { color: #dfe5f2; }
+  .stop {
+    display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px 14px; margin: 0 0 10px; font: inherit; color: inherit; cursor: pointer;
+  }
+  .num {
+    flex: 0 0 40px; height: 40px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--paper); border: 2px solid var(--gold); color: var(--ink); font-weight: 700; font-family: Georgia, serif;
+  }
+  .stop.done .num { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .stop .t { flex: 1; min-width: 0; }
+  .stop .t b { display: block; color: var(--ink); }
+  .stop .t span { font-size: 14px; color: var(--muted); }
+  .stop .p { font-size: 14px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .chev { color: #b9ad8c; font-size: 22px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; padding: 2px 8px; border-radius: 10px; margin-bottom: 6px; }
+  .tag.fact { background: #e8eefb; color: var(--ink-2); }
+  .tag.hp { background: #fbefd0; color: #7a5400; }
+  .tag.info { background: #eef3ee; color: #2c5a3c; }
+  .src { font-size: 13px; color: var(--muted); }
+  .src a { color: var(--muted); }
+  .task { border-left: 4px solid var(--gold); }
+  .task.complete { border-left-color: var(--ok); }
+  .task .kind { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); display: flex; justify-content: space-between; }
+  .task .kind em { font-style: normal; color: var(--ink); }
+  .task .q { font-weight: 600; margin: 6px 0 10px; }
+  .choices { display: grid; gap: 8px; }
+  button.ch, .btn {
+    font: inherit; border-radius: 10px; padding: 11px 14px; cursor: pointer; text-align: left;
+    border: 1.5px solid var(--line); background: #fff; color: var(--text); min-height: 44px;
+  }
+  button.ch.right { background: #e3f2e8; border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  button.ch.wrong { background: #fbe9e7; border-color: var(--bad); color: var(--bad); }
+  button.ch:disabled { opacity: 1; }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; text-align: center; font-weight: 600; }
+  .btn.gold { background: var(--gold); border-color: var(--gold); color: var(--ink); text-align: center; font-weight: 700; }
+  .btn.ghost { background: transparent; text-align: center; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; text-align: center; font-weight: 600; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .row > * { flex: 1 1 140px; }
+  .answer { margin-top: 8px; padding: 8px 10px; background: var(--paper); border-radius: 8px; font-size: 15px; }
+  .result { margin-top: 8px; font-weight: 600; }
+  .result.good { color: var(--ok); }
+  .result.badr { color: var(--bad); }
+  a.btn { display: block; text-decoration: none; text-align: center; color: var(--ink); }
+  a.btn.primary { color: #fff; }
+  .navrow { display: flex; gap: 8px; margin: 18px 0 8px; }
+  .navrow > * { flex: 1; }
+  .rank { font-family: Georgia, serif; font-size: 30px; color: var(--gold); margin: 6px 0; }
+  .big { font-size: 54px; font-weight: 800; color: #fff; line-height: 1; font-variant-numeric: tabular-nums; }
+  ul.clean { padding-left: 18px; margin: 6px 0; }
+  ul.clean li { margin-bottom: 6px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%) translateY(120px);
+    background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 22px; font-weight: 600; transition: transform .3s; z-index: 20;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .foot { text-align: center; font-size: 13px; color: var(--muted); margin: 26px 0 10px; }
+  .foot button { font: inherit; background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 6px; cursor: pointer; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand"><small>25 December 2026</small>Wizard Walk Rally</div>
+    <div class="score"><b id="pts">0</b><span id="rankSmall">First-Year</span></div>
+  </div>
+  <div class="bar"><i id="barFill"></i></div>
+</header>
+<main id="app"></main>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Content ----------
+const SRC = {
+  bal: ["Wikipedia: Balmoral Hotel", "https://en.wikipedia.org/wiki/Balmoral_Hotel"],
+  dean: ["Wikipedia: Dean Village", "https://en.wikipedia.org/wiki/Dean_Village"],
+  well: ["Edinburgh World Heritage: Well Court", "https://ewh.org.uk/well-court/"],
+  char: ["Wikipedia: Charlotte Square", "https://en.wikipedia.org/wiki/Charlotte_Square"],
+  bute: ["Wikipedia: Bute House", "https://en.wikipedia.org/wiki/Bute_House"],
+  ross: ["Ross Bandstand: The Ross Fountain", "https://rossbandstand.org/node/18"],
+  nel: ["Wikipedia: Nelson Monument", "https://en.wikipedia.org/wiki/Nelson_Monument,_Edinburgh"],
+  natm: ["Wikipedia: National Monument of Scotland", "https://en.wikipedia.org/wiki/National_Monument_of_Scotland"],
+  heart: ["Wikipedia: Heart of Midlothian", "https://en.wikipedia.org/wiki/Heart_of_Midlothian_(Royal_Mile)"],
+  hpg: ["Edinburgh.org: Harry Potter guide", "https://edinburgh.org/blog/the-ultimate-harry-potter-guide-to-edinburgh/"],
+  witch: ["Wikipedia: Witches' Well", "https://en.wikipedia.org/wiki/Witches%27_Well,_Edinburgh"],
+  vic: ["The Scotsman: creation of Victoria Street", "https://www.scotsman.com/news/lost-edinburgh-the-creation-of-victoria-street-1566316"],
+  grass: ["Wikipedia: Grassmarket", "https://en.wikipedia.org/wiki/West_Bow"],
+  bobby: ["Wikipedia: Greyfriars Bobby", "https://en.wikipedia.org/wiki/Greyfriars_Bobby"],
+  bobby2: ["Edinburgh.org: Greyfriars Bobby", "https://edinburgh.org/blog/the-tale-of-greyfriars-bobby/"],
+  rab: ["Rabbies: Harry Potter sites", "https://www.rabbies.com/en/blog/8-essential-harry-potter-sites-edinburgh"],
+  ele: ["Larder: Elephant House reopens", "https://lardermag.co.uk/elephant-house-cafe-reopens-after-four-years/"],
+  castle: ["Edinburgh Castle opening times", "https://www.edinburghcastle.scot/plan-your-visit/opening-times"]
+};
+
+const START_MAP = "https://maps.apple.com/?ll=55.94999,-3.21021&q=Rally%20start%20(EH2%204PF)";
+
+const STOPS = [
+  { id: "s1", title: "Start: West End", time: "10:00",
+    map: START_MAP,
+    blocks: [
+      { k: "info", t: "Welcome, wizards! Today you walk through 800 years of Edinburgh history and find the places that helped make Harry Potter. Use the bathroom before you go: toilets on 25 December are not sure." }
+    ],
+    tasks: [
+      { type: "riddle", pts: 30, q: "I am set three minutes fast so no one misses a train. Find me later today. What am I?", a: "The clock on the Balmoral Hotel (Stop 5).", src: ["bal"] },
+      { type: "photo", pts: 20, q: "Team photo at the start. Everybody makes a wand pose." }
+    ]
+  },
+  { id: "s2", title: "Dean Village", time: "10:15",
+    map: "https://maps.apple.com/?q=Well%20Court,%20Dean%20Village,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "A milling village on the Water of Leith. It once had 11 working mills and milled grain for more than 800 years. Its old name was \"Water of Leith Village\".", src: ["dean"] }
+    ],
+    tasks: [
+      { type: "quiz", pts: 20, q: "How many working mills did the village once have?", c: ["3", "7", "11", "20"], a: 2, src: ["dean"] },
+      { type: "find", pts: 20, q: "Find Well Court: the red-and-cream building with a clock tower and a gold weathercock (completed 1886).", src: ["well"] },
+      { type: "find", pts: 20, q: "Look up and find Dean Bridge. It opened in 1833 and is about 106 ft (32 m) above the water.", src: ["dean"] },
+      { type: "photo", pts: 20, q: "Family photo on the small bridge over the river." }
+    ]
+  },
+  { id: "s3", title: "Charlotte Square", time: "10:50",
+    map: "https://maps.apple.com/?q=Bute%20House,%20Charlotte%20Square,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "Designed by Robert Adam in 1791 and named for Queen Charlotte. No. 6, Bute House, is the official home of Scotland's First Minister.", src: ["char", "bute"] }
+    ],
+    tasks: [
+      { type: "find", pts: 20, q: "Find the door of Bute House. Which Roman number is on the door?", a: "VI (6)", src: ["bute"] },
+      { type: "quiz", pts: 20, q: "The statue in the garden is a man on a horse. Who is he?", c: ["King James VI", "Prince Albert", "Robert the Bruce", "Sir Walter Scott"], a: 1, src: ["char"] },
+      { type: "riddle", pts: 10, label: "Bonus", q: "The inventor of the telephone was born in a street next to this square. Who was he?", a: "Alexander Graham Bell (born in South Charlotte Street).", src: ["char"] }
+    ]
+  },
+  { id: "s4", title: "Princes Street Gardens & Ross Fountain", time: "11:15",
+    map: "https://maps.apple.com/?q=Ross%20Fountain,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "The Ross Fountain was made in France. It arrived in Edinburgh in 122 pieces in 1869. Daniel Ross, a gunmaker, paid for it. High above you is Edinburgh Castle.", src: ["ross"] },
+      { k: "info", t: "Toilets: there are park toilets in West Princes Street Gardens. Opening on 25 December is not confirmed." }
+    ],
+    tasks: [
+      { type: "quiz", pts: 20, q: "In how many pieces did the fountain arrive?", c: ["12", "50", "122", "500"], a: 2, src: ["ross"] },
+      { type: "photo", pts: 20, q: "Photo with the fountain and the Castle behind you." },
+      { type: "find", pts: 20, q: "Count the statues of women on the fountain. Each person guesses first, then count together." }
+    ]
+  },
+  { id: "s5", title: "Balmoral Hotel (outside)", time: "11:45",
+    map: "https://maps.apple.com/?q=The%20Balmoral%20Hotel,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "Opened in 1902 as the North British Station Hotel. The clock is set three minutes fast so people catch their trains. It shows the correct time only at Hogmanay (31 December).", src: ["bal"] },
+      { k: "hp", t: "J.K. Rowling finished \"Harry Potter and the Deathly Hallows\" in Room 552 on 11 January 2007. She wrote a note on a marble bust of Hermes in the room.", src: ["bal"] }
+    ],
+    tasks: [
+      { type: "quiz", pts: 20, q: "Which book did J.K. Rowling finish here?", c: ["Philosopher's Stone", "Goblet of Fire", "Deathly Hallows", "Half-Blood Prince"], a: 2, src: ["bal"] },
+      { type: "quiz", pts: 20, q: "Which room was she in?", c: ["101", "552", "777", "934"], a: 1, src: ["bal"] },
+      { type: "find", pts: 20, q: "Find the clock tower. Compare it with your phone. How many minutes fast is it today?" }
+    ]
+  },
+  { id: "s6", title: "Calton Hill + picnic lunch", time: "12:10 – 13:00",
+    map: "https://maps.apple.com/?q=National%20Monument%20of%20Scotland,%20Calton%20Hill,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "The Nelson Monument is shaped like an upside-down telescope. From 1854 its time ball dropped at 1 pm so ships at Leith could set their clocks.", src: ["nel"] },
+      { k: "fact", t: "The National Monument is a copy of the Parthenon in Athens. Work started in 1826 and stopped in 1829 because the money ran out. Its nicknames include \"Edinburgh's Disgrace\".", src: ["natm"] },
+      { k: "info", t: "Picnic time! Find a bench or a dry spot with a view." }
+    ],
+    tasks: [
+      { type: "quiz", pts: 20, q: "What shape is the Nelson Monument?", c: ["A sword", "An upside-down telescope", "A ship's mast", "A lighthouse"], a: 1, src: ["nel"] },
+      { type: "quiz", pts: 20, q: "Why was the National Monument never finished?", c: ["A storm knocked it down", "The money ran out", "The king said no", "The stone was too soft"], a: 1, src: ["natm"] },
+      { type: "find", pts: 20, q: "Find the unfinished \"Parthenon\" and count its columns." },
+      { type: "photo", pts: 20, q: "Family picnic photo with the city view." },
+      { type: "find", pts: 20, label: "Bonus", q: "From the hill, each person points to one place you visited today." }
+    ]
+  },
+  { id: "s7", title: "Royal Mile: St Giles' & the Heart", time: "13:30",
+    map: "https://maps.apple.com/?q=Heart%20of%20Midlothian,%20Royal%20Mile,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "The heart in the stones (from 1860) marks the door of the Old Tolbooth prison, which was pulled down in 1817. Locals spit on it for good luck.", src: ["heart"] },
+      { k: "hp", t: "J.K. Rowling's handprints are on a flagstone in front of the City Chambers, across the street from St Giles'. She got the Edinburgh Award in 2008.", src: ["hpg"] }
+    ],
+    tasks: [
+      { type: "find", pts: 20, q: "Find the heart in the stones next to St Giles' Cathedral." },
+      { type: "find", pts: 20, q: "Find J.K. Rowling's handprints. Take a photo with your hands on them." },
+      { type: "quiz", pts: 20, q: "What did the heart mark?", c: ["A well", "A prison door", "A king's grave", "A market"], a: 1, src: ["heart"] }
+    ]
+  },
+  { id: "s8", title: "Castle Esplanade & Witches' Well", time: "14:00",
+    map: "https://maps.apple.com/?q=Witches%20Well,%20Castlehill,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "The Witches' Well (1894) remembers the people killed as witches here. It is a small iron fountain on a wall at the bottom of the Castle Esplanade.", src: ["witch"] },
+      { k: "info", t: "Edinburgh Castle is closed on 25 December. You can see it from outside.", src: ["castle"] }
+    ],
+    tasks: [
+      { type: "find", pts: 20, q: "Find the Witches' Well." },
+      { type: "quiz", pts: 20, q: "Look at the Roman numbers on it. Which years are shown?", c: ["1479 and 1722", "1066 and 1314", "1603 and 1707", "1800 and 1900"], a: 0, src: ["witch"] },
+      { type: "photo", pts: 20, q: "Family photo with the Castle behind you." }
+    ]
+  },
+  { id: "s9", title: "Victoria Street & Grassmarket", time: "14:30",
+    map: "https://maps.apple.com/?q=Victoria%20Street,%20Edinburgh",
+    blocks: [
+      { k: "hp", t: "Victoria Street is thought to have inspired Diagon Alley.", src: ["hpg"] },
+      { k: "fact", t: "The street was built in 1829–34 and was first called Bow Street. It was renamed for Queen Victoria in 1837. In the Grassmarket below, Maggie Dickson was hanged in 1724, but she lived.", src: ["vic", "grass"] }
+    ],
+    tasks: [
+      { type: "photo", pts: 20, q: "The classic photo of the curved, colourful street." },
+      { type: "quiz", pts: 20, q: "What was Victoria Street first called?", c: ["Diagon Street", "Bow Street", "Castle Wynd", "King Street"], a: 1, src: ["vic"] },
+      { type: "riddle", pts: 30, q: "I was hanged in the Grassmarket, but I went home alive. What was my nickname?", a: "\"Half-hangit Maggie\" (Maggie Dickson, 1724). There is a pub with her name in the Grassmarket.", src: ["grass"] }
+    ]
+  },
+  { id: "s10", title: "Greyfriars Bobby & Kirkyard", time: "15:00",
+    map: "https://maps.apple.com/?q=Greyfriars%20Bobby%20Statue,%20Edinburgh",
+    blocks: [
+      { k: "fact", t: "Bobby, a small terrier, is said to have stayed 14 years at the grave of his owner, John Gray, a police nightwatchman. Bobby died in 1872. His statue was made the same year. People leave sticks on his grave.", src: ["bobby", "bobby2"] },
+      { k: "hp", t: "In the kirkyard, look for \"Thomas Riddell\" (died 1806): think Tom Riddle. Also look for William McGonagall, a famously bad poet. From the kirkyard you can see George Heriot's School with its four towers, thought to have inspired Hogwarts.", src: ["hpg", "rab"] },
+      { k: "info", t: "If the kirkyard gate is closed on 25 December, do the backup tasks from the gate and the statue." }
+    ],
+    tasks: [
+      { type: "quiz", pts: 20, q: "How many years did Bobby stay at the grave?", c: ["2", "7", "14", "21"], a: 2, src: ["bobby"] },
+      { type: "find", pts: 30, q: "Find Thomas Riddell's gravestone. (Gate closed? Find Bobby's statue at the corner of George IV Bridge and Candlemaker Row.)" },
+      { type: "find", pts: 20, q: "Find William McGonagall's name. (Gate closed? Find the drinking fountain under Bobby's statue.)" },
+      { type: "photo", pts: 20, q: "Photo of the towers of George Heriot's School (\"Hogwarts\")." }
+    ]
+  },
+  { id: "s11", title: "Elephant House (outside)", time: "15:40",
+    map: "https://maps.apple.com/?q=The%20Elephant%20House,%20George%20IV%20Bridge,%20Edinburgh",
+    blocks: [
+      { k: "hp", t: "J.K. Rowling wrote early parts of Harry Potter in this café. A fire closed it in 2021. It reopened on 29 December 2025.", src: ["ele", "hpg"] },
+      { k: "info", t: "Opening on 25 December 2026 is not confirmed. If it is open, it may be a toilet stop." }
+    ],
+    tasks: [
+      { type: "find", pts: 20, q: "Find the café on George IV Bridge." },
+      { type: "photo", pts: 20, q: "Photo outside, everybody pretending to write a book." }
+    ]
+  },
+  { id: "s12", title: "Finish: West End", time: "about 16:15",
+    map: START_MAP,
+    blocks: [
+      { k: "info", t: "Walk back along the Royal Mile or Princes Street to the start. It will be dark: stay together and use the pavement lights." }
+    ],
+    tasks: [
+      { type: "find", pts: 30, q: "Riddle check: did you find the \"three minutes fast\" clock from Stop 1?" },
+      { type: "photo", pts: 20, q: "Final team photo. Same wand pose as this morning!" }
+    ]
+  }
+];
+
+const RANKS = [
+  { min: 0, name: "First-Year" },
+  { min: 300, name: "Prefect" },
+  { min: 500, name: "Head Student" },
+  { min: 650, name: "Master Wizard of Edinburgh" }
+];
+
+// ---------- State ----------
+const KEY = "wizardRally2026.v1";
+let state = load();
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || { tasks: {} }; }
+  catch (e) { return { tasks: {} }; }
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+const MAX = STOPS.reduce((s, st) => s + st.tasks.reduce((a, t) => a + t.pts, 0), 0);
+function tkey(si, ti) { return STOPS[si].id + "-" + ti; }
+function total() { return Object.values(state.tasks).reduce((a, r) => a + (r.pts || 0), 0); }
+function rankFor(p) { let r = RANKS[0]; for (const x of RANKS) if (p >= x.min) r = x; return r.name; }
+function stopDone(si) { return STOPS[si].tasks.every((t, ti) => state.tasks[tkey(si, ti)]); }
+function stopPts(si) { return STOPS[si].tasks.reduce((a, t, ti) => a + ((state.tasks[tkey(si, ti)] || {}).pts || 0), 0); }
+function stopMax(si) { return STOPS[si].tasks.reduce((a, t) => a + t.pts, 0); }
+
+// ---------- Helpers ----------
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function srcHtml(list) {
+  if (!list || !list.length) return "";
+  return '<div class="src">Source: ' + list.map(k => '<a href="' + SRC[k][1] + '" target="_blank" rel="noopener">' + esc(SRC[k][0]) + "</a>").join(" · ") + "</div>";
+}
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 1600);
+}
+function updateHeader() {
+  const p = total();
+  document.getElementById("pts").textContent = p;
+  document.getElementById("rankSmall").textContent = rankFor(p);
+  const done = STOPS.filter((s, i) => stopDone(i)).length;
+  document.getElementById("barFill").style.width = Math.round(done / STOPS.length * 100) + "%";
+}
+const KIND = { quiz: "Quiz", find: "Find it", photo: "Photo", riddle: "Riddle" };
+const BLOCK = { fact: ["fact", "History"], hp: ["hp", "Harry Potter link"], info: ["info", "Good to know"] };
+
+// ---------- Views ----------
+function viewHome() {
+  const p = total();
+  const doneCount = STOPS.filter((s, i) => stopDone(i)).length;
+  const next = STOPS.findIndex((s, i) => !stopDone(i));
+  let h = '<div class="card hero"><h1>Edinburgh Wizard Walk Rally</h1>' +
+    "<p>One family, 12 stops, about 9 km. Do the tasks together and collect points. Tap a stop to start.</p>" +
+    '<p class="muted" style="color:#c7d0e3">' + doneCount + " of " + STOPS.length + " stops done · " + p + " of " + MAX + " points</p>";
+  if (next >= 0) h += '<button class="btn gold" style="width:100%" onclick="go(' + next + ')">' + (doneCount ? "Continue: Stop " : "Start: Stop ") + (next + 1) + "</button>";
+  else h += '<button class="btn gold" style="width:100%" onclick="goFinish()">See your final score</button>';
+  h += "</div><h2>Stops</h2>";
+  STOPS.forEach((s, i) => {
+    h += '<button class="stop' + (stopDone(i) ? " done" : "") + '" onclick="go(' + i + ')">' +
+      '<div class="num">' + (stopDone(i) ? "✓" : i + 1) + "</div>" +
+      '<div class="t"><b>' + esc(s.title) + "</b><span>" + esc(s.time) + "</span></div>" +
+      '<div class="p">' + stopPts(i) + "/" + stopMax(i) + '</div><div class="chev">›</div></button>';
+  });
+  h += '<h2>Before you go</h2><div class="card"><ul class="clean">' +
+    "<li>Use one phone to keep the score. Progress is saved on that phone.</li>" +
+    "<li>Charge the phone. Take a power bank, water, snacks and the picnic (shops are closed on 25 December).</li>" +
+    "<li>Sunset is 15:42. Take a small torch for the last stops.</li>" +
+    "<li>Emergency number in the UK: 999.</li>" +
+    "<li>To add this app to the Home Screen: tap Share in Safari, then \"Add to Home Screen\".</li></ul></div>";
+  h += '<div class="foot"><button onclick="goFinish()">Final score</button> · <button onclick="resetAll()">Reset all</button></div>';
+  render(h);
+}
+
+function viewStop(si) {
+  const s = STOPS[si];
+  let h = '<p class="muted" style="margin-top:4px">Stop ' + (si + 1) + " of " + STOPS.length + " · " + esc(s.time) + "</p>" +
+    "<h1>" + esc(s.title) + "</h1>" +
+    '<div class="row" style="margin-bottom:12px"><a class="btn primary" href="' + s.map + '" target="_blank" rel="noopener">Open in Maps</a></div>';
+  s.blocks.forEach(b => {
+    const [cls, lbl] = BLOCK[b.k];
+    h += '<div class="card"><span class="tag ' + cls + '">' + lbl + "</span><p>" + esc(b.t) + "</p>" + srcHtml(b.src) + "</div>";
+  });
+  h += "<h2>Tasks</h2>";
+  s.tasks.forEach((t, ti) => { h += '<div id="task-' + ti + '">' + taskHtml(si, ti) + "</div>"; });
+  h += '<div class="navrow">' +
+    (si > 0 ? '<button class="btn ghost" onclick="go(' + (si - 1) + ')">‹ Back</button>' : '<button class="btn ghost" onclick="goHome()">‹ All stops</button>') +
+    (si < STOPS.length - 1 ? '<button class="btn primary" onclick="go(' + (si + 1) + ')">Next stop ›</button>' : '<button class="btn gold" onclick="goFinish()">Final score ›</button>') +
+    "</div>";
+  if (si < STOPS.length - 1) {
+    h += '<a class="btn ghost" href="' + walkLink(si + 1) + '" target="_blank" rel="noopener" style="margin-bottom:8px">Walking route to Stop ' + (si + 2) + "</a>";
+  }
+  h += '<div class="foot"><button onclick="goHome()">All stops</button></div>';
+  render(h);
+}
+
+function walkLink(si) {
+  const m = STOPS[si].map;
+  const u = new URL(m);
+  const dest = u.searchParams.get("ll") || u.searchParams.get("q");
+  return "https://maps.apple.com/?daddr=" + encodeURIComponent(dest) + "&dirflg=w";
+}
+
+function taskHtml(si, ti) {
+  const t = STOPS[si].tasks[ti];
+  const r = state.tasks[tkey(si, ti)];
+  const label = t.label || KIND[t.type];
+  let h = '<div class="card task' + (r ? " complete" : "") + '"><div class="kind"><span>' + label + "</span><em>" + (r ? r.pts + " / " : "") + t.pts + " pts</em></div>" +
+    '<div class="q">' + esc(t.q) + "</div>";
+  if (t.type === "quiz") {
+    h += '<div class="choices">';
+    t.c.forEach((c, ci) => {
+      let cls = "";
+      if (r) { if (ci === t.a) cls = "right"; else if (ci === r.pick) cls = "wrong"; }
+      h += '<button class="ch ' + cls + '" ' + (r ? "disabled" : "") + ' onclick="answer(' + si + "," + ti + "," + ci + ')">' + String.fromCharCode(65 + ci) + ") " + esc(c) + "</button>";
+    });
+    h += "</div>";
+    if (r) h += '<div class="result ' + (r.pts ? "good" : "badr") + '">' + (r.pts ? "Correct! +" + r.pts : "Not this time. The answer is " + String.fromCharCode(65 + t.a) + ".") + "</div>";
+  } else {
+    if (t.a) {
+      h += r || state["show-" + tkey(si, ti)]
+        ? '<div class="answer"><b>Answer:</b> ' + esc(t.a) + "</div>"
+        : '<button class="btn ghost" style="width:100%;margin-bottom:8px" onclick="reveal(' + si + "," + ti + ')">Show answer</button>';
+    }
+    h += r
+      ? '<div class="row" style="margin-top:8px"><button class="btn ok">Done ✓ +' + r.pts + '</button><button class="btn ghost" onclick="undo(' + si + "," + ti + ')">Undo</button></div>'
+      : '<div class="row" style="margin-top:8px"><button class="btn gold" onclick="done(' + si + "," + ti + ')">Done</button></div>';
+  }
+  h += srcHtml(t.src && r ? t.src : null);
+  h += "</div>";
+  return h;
+}
+
+function viewFinish() {
+  const p = total();
+  let h = '<div class="card hero" style="text-align:center;padding:26px 16px"><p style="margin:0;color:#c7d0e3">Your family score</p>' +
+    '<div class="big">' + p + '</div><p style="color:#c7d0e3">out of ' + MAX + "</p>" +
+    '<div class="rank">' + esc(rankFor(p)) + "</div>" +
+    "<p>Well done, wizards. Merry Christmas from Edinburgh!</p></div>" +
+    "<h2>Ranks</h2><div class=\"card\"><ul class=\"clean\">" +
+    RANKS.map((r, i) => "<li><b>" + esc(r.name) + "</b>: " + r.min + (RANKS[i + 1] ? "–" + (RANKS[i + 1].min - 1) : "+") + " points</li>").join("") +
+    "</ul></div><h2>Stops</h2>";
+  STOPS.forEach((s, i) => {
+    h += '<button class="stop' + (stopDone(i) ? " done" : "") + '" onclick="go(' + i + ')"><div class="num">' + (stopDone(i) ? "✓" : i + 1) +
+      '</div><div class="t"><b>' + esc(s.title) + '</b></div><div class="p">' + stopPts(i) + "/" + stopMax(i) + "</div></button>";
+  });
+  h += '<div class="foot"><button onclick="goHome()">All stops</button> · <button onclick="resetAll()">Reset all</button></div>';
+  render(h);
+}
+
+// ---------- Actions ----------
+function render(h) { document.getElementById("app").innerHTML = h; updateHeader(); }
+function answer(si, ti, ci) {
+  const t = STOPS[si].tasks[ti];
+  if (state.tasks[tkey(si, ti)]) return;
+  const pts = ci === t.a ? t.pts : 0;
+  state.tasks[tkey(si, ti)] = { pts, pick: ci };
+  save(); refreshTask(si, ti);
+  toast(pts ? "Correct! +" + pts : "Not this time");
+}
+function done(si, ti) {
+  state.tasks[tkey(si, ti)] = { pts: STOPS[si].tasks[ti].pts };
+  save(); refreshTask(si, ti);
+  toast("+" + STOPS[si].tasks[ti].pts + " points");
+  if (stopDone(si)) setTimeout(() => toast("Stop " + (si + 1) + " complete!"), 1700);
+}
+function undo(si, ti) { delete state.tasks[tkey(si, ti)]; save(); refreshTask(si, ti); }
+function reveal(si, ti) { state["show-" + tkey(si, ti)] = true; save(); refreshTask(si, ti); }
+function refreshTask(si, ti) { document.getElementById("task-" + ti).innerHTML = taskHtml(si, ti); updateHeader(); }
+function resetAll() {
+  if (confirm("Reset all points and start again? This cannot be undone.")) { state = { tasks: {} }; save(); goHome(); }
+}
+
+// ---------- Routing ----------
+function go(si) { location.hash = "#stop-" + (si + 1); }
+function goHome() { location.hash = "#home"; }
+function goFinish() { location.hash = "#finish"; }
+function route() {
+  const h = location.hash;
+  const m = h.match(/^#stop-(\d+)$/);
+  if (m && STOPS[+m[1] - 1]) viewStop(+m[1] - 1);
+  else if (h === "#finish") viewFinish();
+  else viewHome();
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>
